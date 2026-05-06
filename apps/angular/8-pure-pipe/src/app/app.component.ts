@@ -12,8 +12,4 @@ import { PersonPipe } from './person.pipe';
 })
 export class AppComponent {
   persons = ['toto', 'jack'];
-
-  heavyComputation(name: string, index: number) {
-    // very heavy computation
-  }
 }

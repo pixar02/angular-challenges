@@ -5,6 +5,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class PersonPipe implements PipeTransform {
   transform(name: string, index: number) {
+    // very heavy computation
     return `${name} - ${index}`;
   }
 }
