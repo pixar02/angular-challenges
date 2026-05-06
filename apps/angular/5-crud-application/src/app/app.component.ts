@@ -1,49 +1,46 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { randText } from '@ngneat/falso';
+import { Todo } from '../model/todo';
+import { TodoComponent } from './todo.component';
+import { TodoService } from './TodoService';
 
 @Component({
-  imports: [],
+  imports: [TodoComponent],
   selector: 'app-root',
   template: `
-    @for (todo of todos; track todo.id) {
-      {{ todo.title }}
-      <button (click)="update(todo)">Update</button>
-    }
+    <div>
+      @for (todo of todos(); track todo.id) {
+        <app-todo
+          [todo]="todo"
+          (delete)="delete(todo.id)"
+          (update)="update(todo.id)" />
+      }
+    </div>
   `,
   styles: [],
 })
 export class AppComponent implements OnInit {
-  private http = inject(HttpClient);
+  private service = inject(TodoService);
 
-  todos!: any[];
+  todos = signal<Todo[]>([]);
 
   ngOnInit(): void {
-    this.http
-      .get<any[]>('https://jsonplaceholder.typicode.com/todos')
-      .subscribe((todos) => {
-        this.todos = todos;
-      });
+    this.service.getAllTodo().subscribe((todos) => {
+      this.todos.set(todos);
+    });
   }
 
-  update(todo: any) {
-    this.http
-      .put<any>(
-        `https://jsonplaceholder.typicode.com/todos/${todo.id}`,
-        JSON.stringify({
-          todo: todo.id,
-          title: randText(),
-          body: todo.body,
-          userId: todo.userId,
-        }),
-        {
-          headers: {
-            'Content-type': 'application/json; charset=UTF-8',
-          },
-        },
-      )
-      .subscribe((todoUpdated: any) => {
-        this.todos[todoUpdated.id - 1] = todoUpdated;
-      });
+  delete(id: number) {
+    this.service.deleteTodo(id).subscribe(() => {
+      this.todos.update((todos) => todos.filter((todo) => todo.id !== id));
+    });
+  }
+
+  update(id: number) {
+    this.service.updateTodo(id, randText()).subscribe((updatedTodo) => {
+      this.todos.update((todos) =>
+        todos.map((todo) => (todo.id === id ? updatedTodo : todo)),
+      );
+    });
   }
 }
