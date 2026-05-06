@@ -1,5 +1,4 @@
-import { Component, inject, input } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-subscription',
@@ -11,7 +10,6 @@ import { ActivatedRoute } from '@angular/router';
   `,
 })
 export default class TestComponent {
-  private activatedRoute = inject(ActivatedRoute);
   testId = input('');
   permission = input('');
   user = input('');
